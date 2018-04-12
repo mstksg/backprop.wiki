@@ -166,8 +166,8 @@ dot = liftOp2 . op2 $ \x y ->
     )
 ```
 
-### Returning multiple items
+## Returning multiple items
 
-### Special Constructors (Iso)
+## Special Constructors (Iso)
 
-### NoGrad
+## NoGrad
