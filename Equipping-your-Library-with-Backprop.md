@@ -74,6 +74,8 @@ liftedF = liftOp1 . op1 $ \x ->
     ( f x, \dzdy -> dzdy * dfdx x )
 ```
 
+## Non-trivial example
+
 A simple non-trivial example is `sumElements`, which we can define to take the *hmatrix* library's `R n` type (an n-vector of `Double`).  In this case, we have to think about `g(sum(x))`.  In this case, the types guide our thinking:
 
 ```
@@ -98,3 +100,74 @@ sumElements :: Reifies s W => BVar s (R n) -> Double
 sumElements = liftOp1 . op1 $ \xs ->
     ( H.sumElements xs, \dzdy -> H.konst dzdy )    -- a constant vector
 ```
+
+## Multiple-argument functions
+
+Lifting multiple-argument functions is the same thing, except using `liftOp2` and `op2`, or `liftOpN` and `opN`.
+
+A `BVar s a -> BVar s b -> BVar s c` encodes two things:
+
+1.  The actual `a -> b -> c`
+2.  The scaled gradient, `a -> b -> c -> (a, b)`.
+
+`c` is again `dzdy`, and the final `(a,b)` is how dzdy affects both of the inputs.
+
+For a simple example, x + y.  Working it out:
+
+1.  `y = f(x1,x2) = x1 + x2`
+2.  `z = g(f(x1,x2)) = g(x1 + x2)`
+3.  `dz/dx1 = dz/dy * dy/dx1`
+4.  We recognize here that `dy/dx1` is `1`, because `y = x1 + x2`.
+5.  So we can say `dz/dx1 = dz/dy`
+6.  The same logic applies for `dz/dxy`
+7.  So we give `dz/dx1 = dz/dy`, and `dz/dx2 = dz/dy`.
+
+```
+add :: (Reifies s W, Num a) => BVar s a -> BVar s a -> BVar s a
+add = liftOp2 . op2 $ \x1 x2 ->
+    ( x1 + x2, \dzdy -> (dzdy, dzdy) )
+```
+
+And for multiplication, we can work it out:
+
+1.  `y = f(x1,x2) = x1 * x2`
+2.  `z = g(f(x1,x2)) = g(x1 * x2)`
+3.  `dz/dx1 = dz/dy * dy/dx1`
+4.  We recognize here that `dy/dx1` is `x2`, because `y = x1 * x2`.
+5.  So we can say `dz/dx1 = dz/dy * x2`
+6.  `dz/dx2 = dz/dy * dy/dx2`
+7.  We recognize that `dy/dx2 = x1`, because `y = x1 * x2`.
+7.  So we can say `dz/dx2 = dz/dy * x1`
+
+```
+mul :: (Reifies s W, Num a) => BVar s a -> BVar s a -> BVar s a
+mul = liftOp2 . op2 $ \x1 x2 ->
+    ( x1 * x2, \dzdy -> (dzdy * x2, x1 * dzdy) )
+```
+
+For non-trivial examples involving linear algebra, see the source for the *[hmatrix-backprop][]* library.
+
+[hmatrix-backprop]: http://hackage.haskell.org/package/hmatrix-backprop 
+
+```
+-- | Dot product
+dot :: Reifies s W => BVar s (R n) -> BVar s (R n) -> BVar s Double
+dot = liftOp2 . op2 $ \x y ->
+    ( x `H.dot` y
+    , \dzdy -> (H.konst dzdy * y, x * H.konst dzdy)
+    )
+
+
+-- | matrix-vector multiplication
+(#>) :: Reifies s W => L m n -> R n -> R m
+(#>) = liftOp2 . op2 $ \mat vec ->
+    ( mat H.#> vec
+    , \dzdy -> (dzdy `H.outer` vec, H.tr mat H.#> dzdy)
+    )
+```
+
+### Returning multiple items
+
+### Special Constructors (Iso)
+
+### NoGrad
