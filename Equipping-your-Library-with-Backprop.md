@@ -194,7 +194,7 @@ Using `_1` and `_2` from the [microlens][] or [lens][] packages.
 [microlens]: http://hackage.haskell.org/package/microlens
 [lens]: http://hackage.haskell.org/package/lens
 
-## Special Constructors (Iso)
+## Isomorphisms
 
 If your function witnesses an isomorphism, there are handy combinators for making this easy to write.  This is especially useful in the case of data constructors:
 
@@ -208,6 +208,22 @@ data Bar = MkBar { bar1 :: Double, bar2 :: Float }
 
 mkBar :: Reifies s W => BVar s Double -> BVar s Float -> BVar s Bar
 mkBar = isoVar2 MkBar (\b -> (bar1 b, bar2 b))
+
+tuple :: (Reifies s W, Backprop a) => BVar s a -> BVar s b -> BVar s (a, b)
+tuple = isoVar2 (,) id
 ```
 
 ## NoGrad
+
+If you do decide to go to the extreme, and provide *only* a BVar-based interface to your library (and no non-BVar based one), then you might have a situation where you have a function where you cannot define the gradient -- maybe no gradient exists, or you haven't put in the time to write one.  In this case, you can use `noGrad` and `noGrad1`:
+
+```
+negateNoGrad :: (Num a, Backprop a) => BVar s a -> BVar s a
+negateNoGrad = liftOp1 (noGrad negate)
+```
+
+This function can still be used with `evalBP` to get the correct answer.  It can even be used with `gradBP` if the result is never used in the final answer.
+
+However, if it *is* used in the final answer, then computing the gradient will throw a runtime exception.
+
+Be sure to warn your users!  Like any partial function, this is not recommended unless in extreme circumstances.
