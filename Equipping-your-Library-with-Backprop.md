@@ -177,7 +177,7 @@ splitAt n = liftOp1 . op1 $ \xs ->
     in  ((ys, zs), \(dys,dzs) -> dys ++ dzs)
 ```
 
-This works as expected.  However, it is strongly recommended, for the benefit of your users, that you return a tuple of `BVar`s instead of a `BVar` or tuples:
+This works as expected.  However, it is strongly recommended, for the benefit of your users, that you return a tuple of `BVar`s instead of a `BVar` of tuples:
 
 ```
 splitAt :: (Reifies s W, Backprop a) => Int -> BVar s [a] -> (BVar s [a], BVar s [a])
