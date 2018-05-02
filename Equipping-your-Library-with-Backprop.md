@@ -30,7 +30,7 @@ func2   ::                       a -> (       b,        c)
 func2BP :: Reifies s W => BVar s a -> (BVar s b, BVar s c)
 ```
 
-**Note that** at this moment, almost all operations involving `BVar`'d items require that the contents have a `Num` instance.  This is not a fundamental limitation of the underlying algorithm -- it was a conscious design decision intended to significantly reduce the complexity of the external API.  However, the internal implementation does not require `Num`, and one day a `Num`-free version might be exported if there is enough demand.  If this is important to you, please contact me (@mstksg) or open an issue!
+Note that almost all operations involving `BVar`'d items require that the contents have a `Backprop` instance by default.  API's that only use `Num` instances (or explicitly specified addition functions) are available in *Numeric.Backprop.Num* and *Numeric.Backprop.Explicit*.
 
 # Lifting operations
 
@@ -52,7 +52,7 @@ For example, for the mathematical operation `y = f(x) = x^2`, then, considering 
 With that in mind, let's write our "squared" op:
 
 ```
-square :: (Reifies s W, Num a) => BVar s a -> BVar s a
+square :: (Reifies s W, Backprop a, Num a) => BVar s a -> BVar s a
 square = liftOp1 . op1 $ \x ->
     ( x^2              , \dzdy -> dzdy * 2 * x)
   --  ^- actual result   ^- scaled gradient function
@@ -61,7 +61,7 @@ square = liftOp1 . op1 $ \x ->
 Keeping along the same pattern, for `y = f(x) = sin(x)`, then, considering `z = g(f(x))`, `dz/dx = dz/dy * cos(x)`.  So, we have:
 
 ```
-liftedSin :: (Reifies s W, Floating a) => BVar s a -> BVar s a
+liftedSin :: (Reifies s W, Backprop a, Floating a) => BVar s a -> BVar s a
 liftedSin = liftOp1 . op1 $ \x ->
     ( sin x, \dzdy -> dzdy * cos x )
 ```
@@ -69,7 +69,7 @@ liftedSin = liftOp1 . op1 $ \x ->
 In general, for functions that take and return scalars:
 
 ```
-liftedF :: (Reifies s W, Num a) => BVar s a -> BVar s a
+liftedF :: (Reifies s W, Backprop a, Num a) => BVar s a -> BVar s a
 liftedF = liftOp1 . op1 $ \x ->
     ( f x, \dzdy -> dzdy * dfdx x )
 ```
@@ -123,7 +123,7 @@ For a simple example, x + y.  Working it out:
 7.  So we give `dz/dx1 = dz/dy`, and `dz/dx2 = dz/dy`.
 
 ```
-add :: (Reifies s W, Num a) => BVar s a -> BVar s a -> BVar s a
+add :: (Reifies s W, Backprop a, Num a) => BVar s a -> BVar s a -> BVar s a
 add = liftOp2 . op2 $ \x1 x2 ->
     ( x1 + x2, \dzdy -> (dzdy, dzdy) )
 ```
@@ -140,7 +140,7 @@ And for multiplication, we can work it out:
 7.  So we can say `dz/dx2 = dz/dy * x1`
 
 ```
-mul :: (Reifies s W, Num a) => BVar s a -> BVar s a -> BVar s a
+mul :: (Reifies s W, Backprop a, Num a) => BVar s a -> BVar s a -> BVar s a
 mul = liftOp2 . op2 $ \x1 x2 ->
     ( x1 * x2, \dzdy -> (dzdy * x2, x1 * dzdy) )
 ```
@@ -167,6 +167,32 @@ dot = liftOp2 . op2 $ \x y ->
 ```
 
 ## Returning multiple items
+
+You can return tuples inside `BVar`s:
+
+```
+splitAt :: (Reifies s W, Backprop a) => Int -> BVar s [a] -> BVar s ([a], [a])
+splitAt n = liftOp1 . op1 $ \xs ->
+    let (ys, zs) = Data.List.splitAt n xs
+    in  ((ys, zs), \(dys,dzs) -> dys ++ dzs)
+```
+
+This works as expected.  However, it is strongly recommended, for the benefit of your users, that you return a tuple of `BVar`s instead of a `BVar` or tuples:
+
+```
+splitAt :: (Reifies s W, Backprop a) => Int -> BVar s [a] -> (BVar s [a], BVar s [a])
+splitAt n xs = (yszs ^^. _1, yszs ^^. _2)
+  where
+    yszs = liftOp1 (op1 $ \xs' ->
+      let (ys, zs) = Data.List.splitAt n xs'
+      in  ((ys, zs), \(dys,dzs) -> dys ++ dzs)
+         ) xs
+```
+
+Using `_1` and `_2` from the [microlens][] or [lens][] packages.
+
+[microlens]: http://hackage.haskell.org/package/microlens
+[lens]: http://hackage.haskell.org/package/lens
 
 ## Special Constructors (Iso)
 
