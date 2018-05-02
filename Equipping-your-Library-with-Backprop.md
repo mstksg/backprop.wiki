@@ -245,7 +245,7 @@ newtype IOX = IOX (IO X)
 
 instance Backprop IOX where
     zero (IOX x) = IOX (fmap zeroForX x)
-    -- of
+    -- or
     zero (IOX x) = IOX (zeroForX =<< x)
 
     add (IOX x) (IOX y) = IOX $ do
