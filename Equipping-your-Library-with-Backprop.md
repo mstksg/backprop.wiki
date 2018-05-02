@@ -199,10 +199,14 @@ Using `_1` and `_2` from the [microlens][] or [lens][] packages.
 If your function witnesses an isomorphism, there are handy combinators for making this easy to write.  This is especially useful in the case of data constructors:
 
 ```
-data Foo = MkFoo { getFoo :: Double }
+newtype Foo = MkFoo { getFoo :: Double }
 
 mkFoo :: Reifies s W => BVar s Double -> BVar s Foo
 mkFoo = isoVar MkFoo getFoo
+
+-- also:
+mkFoo :: BVar s Double -> BVar s Foo
+mkFoo = coerceVar
 
 data Bar = MkBar { bar1 :: Double, bar2 :: Float }
 
