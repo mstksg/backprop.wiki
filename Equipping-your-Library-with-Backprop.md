@@ -227,3 +227,41 @@ This function can still be used with `evalBP` to get the correct answer.  It can
 However, if it *is* used in the final answer, then computing the gradient will throw a runtime exception.
 
 Be sure to warn your users!  Like any partial function, this is not recommended unless in extreme circumstances.
+
+## Monadic Operations
+
+This should all work if your operations are all "pure".  However, what about the cases where your operations have to be performed in some Applicative or Monadic context?
+
+For example, what if `add :: X -> X -> IO X` ?
+
+One option you can do is to newtype-wrap your operations, and then give those a backprop instance:
+
+```
+data IOX = IOX (IO X)
+
+instance Backprop IOX where
+    zero (IOX x) = IOX (fmap zeroForX x)
+    -- of
+    zero (IOX x) = IOX (zeroForX =<< x)
+
+    add (IOX x) (IOX y) = IOX $ do
+      x' <- x
+      y' <- y
+      addForX x' y'
+```
+
+And you can define your functions in terms of this:
+
+```
+addX :: BVar s IOX -> BVar s IOX -> BVar s IOX
+addX = liftOp2 . op2 $ \(IOX x) (IOX y) ->
+    ( IOX (do x' <- x; y' <- y; addForX x' y')
+    , \(IOX dxdy) -> IOX (fmap fst dxdy) (fmap snd dxdy)
+    )
+```
+
+This should work fine as long as you never "branch" on any *results* of your actions.  You must not ever need to peek inside the action in order to decide *what* operations to do next.  In other words, this works if the operations you need to perform are all known and fixed before-hand.
+
+However, this will not work if you need to do things like compare contents, etc. to decide what operations to use.
+
+At the moment, this is not supported.  Please open an issue or contact me (@mstksg) if this becomes an issue!
