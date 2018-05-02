@@ -196,4 +196,18 @@ Using `_1` and `_2` from the [microlens][] or [lens][] packages.
 
 ## Special Constructors (Iso)
 
+If your function witnesses an isomorphism, there are handy combinators for making this easy to write.  This is especially useful in the case of data constructors:
+
+```
+data Foo = MkFoo { getFoo :: Double }
+
+mkFoo :: Reifies s W => BVar s Double -> BVar s Foo
+mkFoo = isoVar MkFoo getFoo
+
+data Bar = MkBar { bar1 :: Double, bar2 :: Float }
+
+mkBar :: Reifies s W => BVar s Double -> BVar s Float -> BVar s Bar
+mkBar = isoVar2 MkBar (\b -> (bar1 b, bar2 b))
+```
+
 ## NoGrad
