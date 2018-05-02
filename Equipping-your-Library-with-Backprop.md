@@ -30,7 +30,7 @@ func2   ::                       a -> (       b,        c)
 func2BP :: Reifies s W => BVar s a -> (BVar s b, BVar s c)
 ```
 
-Note that almost all operations involving `BVar`'d items require that the contents have a `Backprop` instance by default.  API's that only use `Num` instances (or explicitly specified addition functions) are available in *Numeric.Backprop.Num* and *Numeric.Backprop.Explicit*.
+Note that almost all operations involving `BVar`'d items require that the contents have a `Backprop` instance by default.  Alternative API's to backprop that require `Num` instances instead (or explicitly specified addition functions) are available in *Numeric.Backprop.Num* and *Numeric.Backprop.Explicit*.
 
 # Lifting operations
 
