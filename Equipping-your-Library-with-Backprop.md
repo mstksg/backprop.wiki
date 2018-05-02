@@ -96,7 +96,7 @@ The simplest way for me to do this personally is to just take it element by elem
 So in the end:
 
 ```
-sumElements :: Reifies s W => BVar s (R n) -> Double
+sumElements :: Reifies s W => BVar s (R n) -> BVar s Double
 sumElements = liftOp1 . op1 $ \xs ->
     ( H.sumElements xs, \dzdy -> H.konst dzdy )    -- a constant vector
 ```
