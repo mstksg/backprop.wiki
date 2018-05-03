@@ -232,7 +232,7 @@ If you do decide to go to the extreme, and provide *only* a BVar-based interface
 
 ```
 negateNoGrad :: (Num a, Backprop a) => BVar s a -> BVar s a
-negateNoGrad = liftOp1 (noGrad negate)
+negateNoGrad = liftOp1 (noGrad1 negate)
 ```
 
 This function can still be used with `evalBP` to get the correct answer.  It can even be used with `gradBP` if the result is never used in the final answer.
