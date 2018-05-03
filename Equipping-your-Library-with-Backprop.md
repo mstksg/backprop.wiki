@@ -34,7 +34,13 @@ func2BP :: Reifies s W => BVar s a -> (BVar s b, BVar s c)
 
 Note that almost all operations involving `BVar`'d items require that the contents have a `Backprop` instance by default.  Alternative API's to backprop that require `Num` instances instead (or explicitly specified addition functions) are available in *Numeric.Backprop.Num* and *Numeric.Backprop.Explicit*.
 
-# Lifting operations
+# The Easy Way
+
+`BVar` based functions are just normal functions, so they can be applied normally and passed as first-class values.  If possible, if you can *utilize* functions that are already `BVar`'d/lifted, then you can just define your API in terms of those lifted functions.
+
+However, if no lifted primitive functions are available, then you do have to do some legwork to provide information on gradient computation for your types.  Ideally, you would only need to do this for some minimal set of your operations, and then define the rest of them in terms of the functions you have already lifted.
+
+# Lifting operations manually
 
 A `BVar s a -> BVar s b` really encodes two things:
 
