@@ -36,7 +36,7 @@ Note that almost all operations involving `BVar`'d items require that the conten
 
 # The Easy Way
 
-`BVar` based functions are just normal functions, so they can be applied normally and passed as first-class values.  If possible, if you can *utilize* functions that are already `BVar`'d/lifted, then you can just define your API in terms of those lifted functions.
+`BVar` based functions are just normal functions, so they can be applied normally and passed as first-class values.  If possible, if you can *utilize* functions that are already `BVar`'d/lifted, then you can just define your API in terms of those lifted functions.  This is also how *users* are expected to be able to use your library: just use the lifted functions you provide, in order to make their own lifted functions using normal function application and composition.
 
 However, if no lifted primitive functions are available, then you do have to do some legwork to provide information on gradient computation for your types.  Ideally, you would only need to do this for some minimal set of your operations, and then define the rest of them in terms of the functions you have already lifted.
 
