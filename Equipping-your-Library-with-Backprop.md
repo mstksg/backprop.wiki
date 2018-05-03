@@ -275,10 +275,10 @@ addX = liftOp2 . op2 $ \(IOX x) (IOX y) ->
 
 This should work fine as long as you never "branch" on any *results* of your actions.  You must not ever need to peek inside the *results* of the action in order to decide *what* operations to do next.  In other words, this works if the operations you need to perform are all known and fixed before-hand, before any actions are performed.
 
-A newtype wrapper is provided to give you this behavior automatically -- it's `ApBP`, from *Numeric.Backprop* and *Numeric.Backprop.Class*.
+A newtype wrapper is provided to give you this behavior automatically -- it's `ABP`, from *Numeric.Backprop* and *Numeric.Backprop.Class*.
 
 ```
-type IOX = ApBP IO X
+type IOX = ABP IO X
 ```
 
 However, this will not work if you need to do things like compare contents, etc. to decide what operations to use.
