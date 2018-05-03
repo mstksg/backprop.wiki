@@ -45,7 +45,7 @@ The documentation for [Numeric.Backprop.Op][op] gives detail about what these en
 
 The second function requires some elaboration.  Let's say you are writing a lifted version of your function `y = f(x)` (whose derivative is dy/dx), and that your *final result* at the end of your computation is `z = g(f(x))` (whose derivative is `dz/dx`).  In that case, because of the chain rule, `dz/dx = dz/dy * dy/dx`.
 
-The scaled gradient is the function where, *given `dz/dy`*, *returns `dz/dx`* (that is, returns `dz/dy * dy/dx`).
+The scaled gradient is the function which, *given `dz/dy`*, *returns `dz/dx`* (that is, returns `dz/dy * dy/dx`).
 
 For example, for the mathematical operation `y = f(x) = x^2`, then, considering `z = g(f(x))`, `dz/dx = dz/dy * 2x`.  In fact, for all functions taking and returning scalars (just normal single numbers), `dz/dx = dz/dy * f'(x)`.
 
@@ -152,9 +152,9 @@ For non-trivial examples involving linear algebra, see the source for the *[hmat
 ```
 -- | Dot product
 dot :: Reifies s W => BVar s (R n) -> BVar s (R n) -> BVar s Double
-dot = liftOp2 . op2 $ \x y ->
-    ( x `H.dot` y
-    , \dzdy -> (H.konst dzdy * y, x * H.konst dzdy)
+dot = liftOp2 . op2 $ \u v ->
+    ( u `H.dot` v
+    , \dzdy -> (H.konst dzdy * v, u * H.konst dzdy)
     )
 
 
