@@ -177,6 +177,7 @@ splitAt :: (Reifies s W, Backprop a) => Int -> BVar s [a] -> BVar s ([a], [a])
 splitAt n = liftOp1 . op1 $ \xs ->
     let (ys, zs) = Data.List.splitAt n xs
     in  ((ys, zs), \(dys,dzs) -> dys ++ dzs)
+                      -- assumes dys and dzs have the same lengths as ys and zs
 ```
 
 This works as expected.  However, it is strongly recommended, for the benefit of your users, that you return a tuple of `BVar`s instead of a `BVar` of tuples:
