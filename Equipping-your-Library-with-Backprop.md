@@ -1,5 +1,7 @@
 Equipping your library with backprop involves providing "backprop-aware" versions of your library functions.  *In fact*, it is possible to make a library fully by providing *only* backprop versions of your functions, since you can use a backprop-aware function as a normal function with `evalBP`.  Alternatively, you can re-export all of your functions in a separate model with "backprop-aware" versions.
 
+Note that the `Backprop` typeclass comes from `backprop >= 0.2.0`. 
+
 # The Types
 
 If you have a function:
