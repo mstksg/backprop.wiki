@@ -82,7 +82,9 @@ liftedF = liftOp1 . op1 $ \x ->
     ( f x, \dzdy -> dzdy * dfdx x )
 ```
 
-For an example of every single numeric function in base Haskell, see <https://github.com/mstksg/backprop/blob/a7651b4549048a3aca73c79c6fbe07c3e8ee500e/src/Numeric/Backprop/Op.hs#L646-L787> for the `Op` definitions for every method in `Num`, `Fractional`, and `Floating`.
+For an example of every single numeric function in base Haskell, see [the source of Op.hs][opsource] for the `Op` definitions for every method in `Num`, `Fractional`, and `Floating`.
+
+[opsource]: https://github.com/mstksg/backprop/blob/a7651b4549048a3aca73c79c6fbe07c3e8ee500e/src/Numeric/Backprop/Op.hs#L646-L787
 
 ## Non-trivial example
 
