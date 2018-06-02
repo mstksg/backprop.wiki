@@ -1,1 +1,1 @@
-This article and guide has been officially moved to the [official documentation](https://backprop.jle.im/06-equipping-your-library.html), and the version there will remain maintained and up-to-date.
+This article and guide has been officially moved to the [official documentation](https://backprop.jle.im/08-equipping-your-library.html), and the version there will remain maintained and up-to-date.
